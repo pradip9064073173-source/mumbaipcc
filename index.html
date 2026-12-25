@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Character Certificate Portal</title>
+    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Arial, Helvetica, sans-serif; }
+        body { background-color: #eef2f6; color: #1f2937; min-height: 100vh; }
+
+        .view-section { display: none; width: 100%; min-height: 100vh; }
+        .view-section.active { display: block; }
+
+        .navbar {
+            background: #1a237e; color: white; padding: 14px 24px;
+            display: flex; justify-content: space-between; align-items: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15); flex-wrap: wrap; gap: 10px;
+        }
+        .navbar h1 { font-size: 18px; font-weight: 600; }
+        .nav-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+        .nav-btn {
+            background: rgba(255,255,255,0.15); color: white;
+            border: 1px solid rgba(255,255,255,0.3); padding: 7px 14px;
+            border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 600;
+        }
+        .nav-btn:hover { background: rgba(255,255,255,0.3); }
+
+        /* Welcome View */
+        #welcome-view {
+            background: linear-gradient(135deg, #1a237e 0%, #283593 50%, #0d47a1 100%);
+            display: none; flex-direction: column; align-items: center; justify-content: center;
+            padding: 24px 16px; text-align: center; color: white;
+        }
+        #welcome-view.active { display: flex; }
+        .welcome-card {
+            background: #ffffff; color: #1f2937; max-width: 860px; width: 100%;
+            padding: 36px 28px; border-radius: 18px; box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+        }
+        .welcome-badge {
+            display: inline-block; background: #e8eaf6; color: #1a237e;
+            padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 700; margin-bottom: 12px;
+        }
+        .welcome-card h1 { font-size: 28px; color: #1a237e; margin-bottom: 8px; }
+        .welcome-card p { color: #4b5563; font-size: 14.5px; line-height: 1.5; margin-bottom: 24px; }
+
+        /* 4 Multi-Color Lifetime Stat Boxes */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+            gap: 14px;
+            margin-bottom: 26px;
+        }
+        .stat-box {
+            padding: 20px 16px;
+            border-radius: 14px;
+            color: #ffffff;
+            text-align: left;
+            box-shadow: 0 8px 18px rgba(0,0,0,0.12);
+            position: relative;
+            overflow: hidden;
+        }
+        .stat-box .stat-label { font-size: 12.5px; font-weight: 700; opacity: 0.95; text-transform: uppercase; letter-spacing: 0.4px; }
+        .stat-box .stat-number { font-size: 36px; font-weight: 800; margin: 6px 0 2px; line-height: 1; }
+        .stat-box .stat-sub { font-size: 11.5px; opacity: 0.9; }
+        .stat-blue { background: linear-gradient(135deg, #2563eb, #1d4ed8); }
+        .stat-green { background: linear-gradient(135deg, #16a34a, #15803d); }
+        .stat-yellow { background: linear-gradient(135deg, #f59e0b, #d97706); }
+        .stat-red { background: linear-gradient(135deg, #dc2626, #b91c1c); }
+
+        .welcome-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 12px;
+        }
+        .hero-btn {
+            padding: 14px 18px; border: none; border-radius: 10px; font-size: 15px;
+            font-weight: 700; cursor: pointer; transition: transform 0.15s, box-shadow 0.2s;
+        }
+        .hero-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,0.15); }
+        .btn-apply-hero { background: #1a73e8; color: white; }
+        .btn-track-hero { background: #0284c7; color: white; }
+        .btn-download-hero { background: #0f9d58; color: white; }
+        .btn-admin-hero { background: #312e81; color: white; }
+
+        .saved-status-bar {
+            margin-top: 22px; padding-top: 14px; border-top: 1px solid #e5e7eb;
+            font-size: 12.5px; color: #6b7280; display: flex; justify-content: center; gap: 18px; flex-wrap: wrap;
+        }
+        .status-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; background: #ef4444; }
+        .status-dot.saved { background: #10b981; }
+
+        /* Apply View */
+        .apply-layout { padding: 20px; display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; }
+        .form-container {
+            background: #ffffff; padding: 20px; border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08); width: 100%; max-width: 480px; height: fit-content;
+        }
+        .form-container h2 { margin-bottom: 14px; color: #1a237e; font-size: 18px; border-bottom: 2px solid #e5e7eb; padding-bottom: 8px; }
+        .form-group { margin-bottom: 11px; }
+        .form-group label { display: block; font-size: 12.5px; font-weight: 700; margin-bottom: 4px; color: #374151; }
+        .saved-tag { font-size: 11px; color: #059669; font-weight: 600; margin-left: 6px; }
+        .form-group input, .form-group textarea { width: 100%; padding: 8px 10px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 13px; }
+        .form-row { display: flex; gap: 10px; }
+        .form-row .form-group { flex: 1; }
+        .btn-group { display: flex; flex-direction: column; gap: 10px; margin-top: 15px; }
+        button.action-btn { padding: 11px; border: none; border-radius: 6px; font-size: 14px; font-weight: 700; cursor: pointer; }
+        .btn-gen-id { background-color: #f59e0b; color: white; }
+        .btn-submit { background-color: #1a73e8; color: white; }
+        .btn-save-pdf { background-color: #0f9d58; color: white; }
+        .btn-cancel-edit { background-color: #6b7280; color: white; display: none; }
+
+        /* Track & Admin Cards */
+        .page-container { max-width: 1040px; margin: 28px auto; padding: 0 20px; }
+        .panel-card { background: white; border-radius: 12px; padding: 24px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); margin-bottom: 20px; }
+        .panel-card h2 { color: #1a237e; margin-bottom: 14px; font-size: 20px; }
+        .track-box { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
+        .track-box input { flex: 1; min-width: 240px; padding: 11px 14px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; text-transform: uppercase; }
+        .track-result { border: 1px solid #e5e7eb; border-radius: 10px; padding: 18px; background: #f8fafc; }
+
+        .badge { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; }
+        .badge-pending { background: #fef3c7; color: #92400e; }
+        .badge-ready { background: #d1fae5; color: #065f46; }
+
+        table { width: 100%; border-collapse: collapse; }
+        th, td { text-align: left; padding: 11px 12px; border-bottom: 1px solid #e5e7eb; font-size: 13px; }
+        th { background-color: #f3f4f6; color: #374151; font-weight: 700; }
+        .tbl-btn { padding: 6px 10px; border: none; border-radius: 5px; font-size: 12px; font-weight: 700; cursor: pointer; margin-right: 5px; margin-bottom: 3px; }
+        .tbl-btn-dl { background: #0f9d58; color: white; }
+        .tbl-btn-edit { background: #1a73e8; color: white; }
+        .tbl-btn-del { background: #ef4444; color: white; }
+        .tbl-btn:disabled { background: #9ca3af; cursor: not-allowed; }
+        .empty-state { text-align: center; padding: 36px 20px; color: #6b7280; font-size: 14.5px; }
+
+        .backup-bar {
+            display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+            padding: 14px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; margin-bottom: 16px;
+        }
+        .backup-bar button { padding: 9px 14px; border: none; border-radius: 6px; font-weight: 700; font-size: 13px; cursor: pointer; }
+
+        /* Admin Login Modal */
+        .modal-backdrop {
+            display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65);
+            z-index: 999; align-items: center; justify-content: center; padding: 20px;
+        }
+        .modal-backdrop.active { display: flex; }
+        .modal-card { background: white; max-width: 380px; width: 100%; padding: 26px; border-radius: 12px; box-shadow: 0 20px 40px rgba(0,0,0,0.3); }
+        .modal-card h3 { color: #1a237e; margin-bottom: 8px; }
+        .modal-card p { font-size: 13px; color: #6b7280; margin-bottom: 14px; }
+        .modal-card input { width: 100%; padding: 11px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 16px; letter-spacing: 3px; text-align: center; margin-bottom: 14px; }
+        .modal-actions { display: flex; gap: 10px; }
+        .modal-actions button { flex: 1; padding: 10px; border: none; border-radius: 7px; font-weight: 700; cursor: pointer; }
+
+        /* A4 Canvas */
+        .preview-wrapper { overflow-x: auto; box-shadow: 0 4px 15px rgba(0,0,0,0.2); background: white; height: fit-content; }
+        #a4-document {
+            position: relative; width: 794px; height: 1123px; background-color: #ffffff;
+            background-size: 100% 100%; background-repeat: no-repeat; overflow: hidden;
+            color: #000000; font-family: Arial, Helvetica, sans-serif;
+        }
+        .doc-el { position: absolute; z-index: 10; }
+        .barcode-box { top: 72px; right: 80px; text-align: center; background: rgba(255,255,255,0.85); padding: 2px; }
+        #barcode-svg { height: 36px; display: block; margin: 0 auto; }
+        .barcode-text { font-size: 12.5px; font-weight: bold; letter-spacing: 0.4px; margin-top: 2px; }
+        .office-header { top: 178px; left: 48px; right: 48px; text-align: center; font-size: 15px; font-weight: bold; color: #000000; }
+        .photo-box { top: 215px; right: 65px; width: 115px; height: 140px; border: 1px solid #999; overflow: hidden; background: #e9ecef; }
+        .photo-box img { width: 100%; height: 100%; object-fit: cover; }
+        .top-meta { top: 218px; left: 62px; font-size: 13.5px; line-height: 1.6; }
+        .top-meta .bold { font-weight: bold; }
+        .to-section { top: 445px; left: 62px; font-size: 13.5px; line-height: 1.45; }
+        .to-section .bold { font-weight: bold; }
+        .subject-section { top: 528px; left: 62px; right: 62px; font-size: 13.5px; line-height: 1.45; text-align: justify; }
+        .subject-section .bold { font-weight: bold; }
+        .body-section { top: 590px; left: 62px; right: 62px; font-size: 13.5px; line-height: 1.5; text-align: justify; }
+        .remarks-section { top: 685px; left: 62px; font-size: 13.5px; }
+        .signature-block { top: 825px; right: 65px; width: 220px; font-size: 11.5px; line-height: 1.3; }
+        .sig-text-content { position: relative; z-index: 2; }
+        .green-tick-img { position: absolute; top: 5px; left: 10px; width: 55px; height: 55px; object-fit: contain; z-index: 1; display: none; }
+        .sig-date-text { font-size: 11px; }
+        .authority-block { top: 960px; right: 65px; text-align: center; font-size: 13.5px; font-weight: bold; line-height: 1.4; }
+        .bottom-footer-line { bottom: 52px; left: 38px; right: 38px; font-size: 11px; color: #111111; line-height: 1.35; }
+    </style>
+</head>
+<body>
+
+    <!-- 1. WELCOME / HOME PAGE -->
+    <div id="welcome-view" class="view-section active">
+        <div class="welcome-card">
+            <div class="welcome-badge">Online Certificate Portal</div>
+            <h1>Welcome to PCC Portal</h1>
+            <p>Lifetime statistics and persistent IndexedDB storage. Applications stay <strong>Under Process</strong> for 5 days before auto-unlocking for download.</p>
+
+            <!-- 4 Multi-Color Lifetime Counter Boxes -->
+            <div class="stats-grid">
+                <div class="stat-box stat-blue">
+                    <div class="stat-label">Total Submitted</div>
+                    <div class="stat-number" id="stat-submitted">0</div>
+                    <div class="stat-sub">Lifetime Applications</div>
+                </div>
+                <div class="stat-box stat-green">
+                    <div class="stat-label">Successful</div>
+                    <div class="stat-number" id="stat-successful">0</div>
+                    <div class="stat-sub">Approved / Ready</div>
+                </div>
+                <div class="stat-box stat-yellow">
+                    <div class="stat-label">Pending</div>
+                    <div class="stat-number" id="stat-pending">0</div>
+                    <div class="stat-sub">Under Process (5d)</div>
+                </div>
+                <div class="stat-box stat-red">
+                    <div class="stat-label">Rejected / Deleted</div>
+                    <div class="stat-number" id="stat-deleted">0</div>
+                    <div class="stat-sub">Lifetime Removed</div>
+                </div>
+            </div>
+
+            <div class="welcome-actions">
+                <button class="hero-btn btn-apply-hero" onclick="openApplyNew()">📝 Apply Character Certificate</button>
+                <button class="hero-btn btn-track-hero" onclick="switchView('track-view')">🔍 Track Application</button>
+                <button class="hero-btn btn-download-hero" onclick="switchView('downloads-view')">⬇️ Download Certificates (<span id="saved-count">0</span>)</button>
+                <button class="hero-btn btn-admin-hero" onclick="openAdminModal()">🔐 Admin Panel</button>
+            </div>
+
+            <div class="saved-status-bar">
+                <span><span id="bg-dot" class="status-dot"></span>Background: <strong id="bg-status-txt">Not Saved</strong></span>
+                <span><span id="tick-dot" class="status-dot"></span>Signature Tick: <strong id="tick-status-txt">Not Saved</strong></span>
+                <span><span id="persist-dot" class="status-dot"></span>Storage: <strong id="persist-status-txt">Standard</strong></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. APPLY & EDITOR VIEW -->
+    <div id="apply-view" class="view-section">
+        <div class="navbar">
+            <h1 id="apply-page-title">Apply Character Certificate</h1>
+            <div class="nav-actions">
+                <button class="nav-btn" onclick="switchView('welcome-view')">🏠 Home</button>
+                <button class="nav-btn" onclick="switchView('track-view')">🔍 Track</button>
+                <button class="nav-btn" onclick="switchView('downloads-view')">⬇️ Downloads</button>
+            </div>
+        </div>
+
+        <div class="apply-layout">
+            <div class="form-container">
+                <h2>📄 Certificate Details</h2>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>A4 Background <span id="lbl-bg-saved" class="saved-tag"></span></label>
+                        <input type="file" id="bgUpload" accept="image/*">
+                    </div>
+                    <div class="form-group">
+                        <label>Applicant Photo:</label>
+                        <input type="file" id="photoUpload" accept="image/*">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Signature Tick <span id="lbl-tick-saved" class="saved-tag"></span></label>
+                    <input type="file" id="tickUpload" accept="image/*">
+                </div>
+
+                <div class="form-group">
+                    <label>Office Header (Bold - Below Top Line):</label>
+                    <input type="text" id="in_officeHeader" value="Office of the Dy.Commissioner of Police Special Branch, Mumbai City">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Application ID (MUCT + Auto):</label>
+                        <input type="text" id="in_appId" readonly style="background:#f5f5f5; font-weight:bold;">
+                    </div>
+                    <div class="form-group" style="display:flex; align-items:flex-end;">
+                        <button type="button" class="action-btn btn-gen-id" id="btn-gen-id" style="width:100%;" onclick="generateNewAppId()">🔄 New ID</button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>No. (Reference Number):</label>
+                    <input type="text" id="in_refNo" value="SB/VERFN/PVTJOB/001396820/2024">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Issue Date (Top):</label>
+                        <input type="text" id="in_date" value="14/12/2024">
+                    </div>
+                    <div class="form-group">
+                        <label>Police Report Dated:</label>
+                        <input type="text" id="in_reportDate" value="14/12/2024">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>To (Line 1 - Designation/Name):</label>
+                    <input type="text" id="in_to1" value="ADHAR DATA ENTRY OPERATOR">
+                </div>
+                <div class="form-group">
+                    <label>To (Line 2 - Company/Agency):</label>
+                    <input type="text" id="in_to2" value="CHANAKYA E SERVICES">
+                </div>
+
+                <div class="form-group">
+                    <label>Applicant Name (Bold):</label>
+                    <input type="text" id="in_name" value="RUDAL KUMAR">
+                </div>
+
+                <div class="form-group">
+                    <label>Residing Address (Bold):</label>
+                    <textarea id="in_address" rows="3">House no 3 room no 15b rebello chawl, Gaondevi road, Poisar, Kandivali east, Poisar, Borivali, Mumbai Suburban, MAHARASHTRA</textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Police Station Name:</label>
+                    <input type="text" id="in_ps" value="samta nagar p. station">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Residing From (MM/YYYY):</label>
+                        <input type="text" id="in_from" value="11/2023">
+                    </div>
+                    <div class="form-group">
+                        <label>Residing To (MM/YYYY):</label>
+                        <input type="text" id="in_toDate" value="12/2024">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Remarks (Optional):</label>
+                    <input type="text" id="in_remarks" value="">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Digitally Signed By:</label>
+                        <input type="text" id="in_signedBy" value="HANMANT MADHUKAR KSHIRSAGAR">
+                    </div>
+                    <div class="form-group">
+                        <label>Signature Date & Time:</label>
+                        <input type="text" id="in_sigDate" value="14-12-2024 13:37:04">
+                    </div>
+                </div>
+
+                <div class="btn-group">
+                    <button type="button" class="action-btn btn-submit" onclick="updatePreview()">👁️ Preview Update</button>
+                    <button type="button" class="action-btn btn-save-pdf" id="btn-submit-record" onclick="submitAndSaveRecord()">✅ Submit (5-Day Process)</button>
+                    <button type="button" class="action-btn btn-cancel-edit" id="btn-cancel-edit" onclick="cancelEditMode()">✖ Cancel Edit & Return to Admin</button>
+                </div>
+            </div>
+
+            <div class="preview-wrapper">
+                <div id="a4-document">
+                    <div class="doc-el barcode-box">
+                        <svg id="barcode-svg"></svg>
+                        <div class="barcode-text" id="out_barcodeText">MUCT11241012434</div>
+                    </div>
+                    <div class="doc-el office-header" id="out_officeHeader">Office of the Dy.Commissioner of Police Special Branch, Mumbai City</div>
+                    <div class="doc-el photo-box"><img id="out_photo" src="" alt="Photo"></div>
+                    <div class="doc-el top-meta">
+                        <div><span class="bold">No. <span id="out_refNo">SB/VERFN/PVTJOB/001396820/2024</span></span></div>
+                        <div><span class="bold">Application ID. :</span> <span id="out_appId">MUCT11241012434</span></div>
+                        <div><span class="bold">Date :</span> <span id="out_date">14/12/2024</span></div>
+                    </div>
+                    <div class="doc-el to-section">
+                        <div>To,</div>
+                        <div class="bold" id="out_to1">ADHAR DATA ENTRY OPERATOR</div>
+                        <div class="bold" id="out_to2">CHANAKYA E SERVICES</div>
+                    </div>
+                    <div class="doc-el subject-section">
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                        <span class="bold">Subject :</span> Verification of Character and Antecedents of 
+                        <span class="bold" id="out_name">RUDAL KUMAR</span> &nbsp;residing at 
+                        <span class="bold" id="out_address">House no 3 room no 15b rebello chawl, Gaondevi road, Poisar, Kandivali east, Poisar, Borivali, Mumbai Suburban, MAHARASHTRA</span>
+                    </div>
+                    <div class="doc-el body-section">
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                        With reference to above, enquiries conducted through Sr.Inspector of <span id="out_ps">samta nagar p. station</span> reveals that above applicant is residing at the address mentioned in the Attestation Form from <span id="out_from">11/2023</span> to <span id="out_toDate">12/2024</span>. There is nothing adverse against the above applicant on police record during his/her stay at the given address as per police station report dated <span id="out_reportDate">14/12/2024</span>
+                    </div>
+                    <div class="doc-el remarks-section">
+                        <span style="font-weight:bold;">Remarks :</span> <span id="out_remarks"></span>
+                    </div>
+                    <div class="doc-el signature-block">
+                        <img id="out_tick" class="green-tick-img" src="" alt="Tick">
+                        <div class="sig-text-content">
+                            <div>Signature valid</div>
+                            <div>Digitally Signed by</div>
+                            <div id="out_signedBy">HANMANT MADHUKAR KSHIRSAGAR</div>
+                            <div class="sig-date-text">Date:<span id="out_sigDate">14-12-2024 13:37:04</span></div>
+                        </div>
+                    </div>
+                    <div class="doc-el authority-block">
+                        <div>For Dy. Commisioner of Police</div>
+                        <div>Special Branch,</div>
+                        <div>Mumbai City</div>
+                    </div>
+                    <div class="doc-el bottom-footer-line">
+                        This is a digitally signed document, hence is legally valid as per the Information Technology (IT) Act, 2000.To verify visit<br>
+                        https://aaplesarkar.mahaonline.gov.in
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. TRACK APPLICATION VIEW -->
+    <div id="track-view" class="view-section">
+        <div class="navbar">
+            <h1>Track Application</h1>
+            <div class="nav-actions">
+                <button class="nav-btn" onclick="switchView('welcome-view')">🏠 Home</button>
+                <button class="nav-btn" onclick="openApplyNew()">📝 Apply</button>
+                <button class="nav-btn" onclick="openAdminModal()">🔐 Admin</button>
+            </div>
+        </div>
+
+        <div class="page-container">
+            <div class="panel-card">
+                <h2>🔍 Track by Application ID</h2>
+                <div class="track-box">
+                    <input type="text" id="track_input" placeholder="Enter Application ID (e.g. MUCT11241012434)">
+                    <button class="action-btn btn-submit" onclick="searchApplication()">Search</button>
+                </div>
+                <div id="track_result_container" class="empty-state">Enter an Application ID above and click Search to check status.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. DOWNLOADS LIST VIEW -->
+    <div id="downloads-view" class="view-section">
+        <div class="navbar">
+            <h1>Certificates & Downloads</h1>
+            <div class="nav-actions">
+                <button class="nav-btn" onclick="switchView('welcome-view')">🏠 Home</button>
+                <button class="nav-btn" onclick="openApplyNew()">📝 Apply New</button>
+                <button class="nav-btn" onclick="switchView('track-view')">🔍 Track</button>
+            </div>
+        </div>
+
+        <div class="page-container">
+            <div class="panel-card">
+                <h2>📁 Submitted Certificates (Auto-unlocks after 5 days)</h2>
+                <div id="records-table-container"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. ADMIN PANEL VIEW -->
+    <div id="admin-view" class="view-section">
+        <div class="navbar" style="background:#312e81;">
+            <h1>🔐 Admin Control Panel</h1>
+            <div class="nav-actions">
+                <button class="nav-btn" onclick="switchView('welcome-view')">🏠 Home</button>
+                <button class="nav-btn" onclick="logoutAdmin()">Logout</button>
+            </div>
+        </div>
+
+        <div class="page-container">
+            <div class="panel-card">
+                <h2>💾 Lifetime Data Backup & Restore</h2>
+                <div class="backup-bar">
+                    <button style="background:#1a73e8; color:white;" onclick="exportFullBackup()">⬇️ Export Full Backup (.json)</button>
+                    <button style="background:#0f9d58; color:white;" onclick="document.getElementById('importBackupFile').click()">⬆️ Restore Backup (.json)</button>
+                    <input type="file" id="importBackupFile" accept=".json" style="display:none;" onchange="importFullBackup(event)">
+                    <span style="font-size:12.5px; color:#475569;">Save a backup copy anytime to protect lifetime records across devices.</span>
+                </div>
+
+                <h2>⚡ Instant Download, Edit & Delete (Bypass 5-Day Lock)</h2>
+                <div id="admin-table-container"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADMIN LOGIN MODAL -->
+    <div id="admin-modal" class="modal-backdrop">
+        <div class="modal-card">
+            <h3>Admin Access</h3>
+            <p>Enter the 6-digit admin access code to unlock full control.</p>
+            <input type="password" id="admin_code_input" maxlength="6" placeholder="••••••">
+            <div class="modal-actions">
+                <button style="background:#312e81; color:white;" onclick="verifyAdminCode()">Login</button>
+                <button style="background:#e5e7eb; color:#1f2937;" onclick="closeAdminModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const FIVE_DAYS_MS = 5 * 24 * 60 * 60 * 1000;
+        const ADMIN_CODE = "909090";
+
+        let db;
+        let isAdminAuthenticated = false;
+        let editingAppId = null;
+        let currentPhotoData = "";
+
+        // Request Persistent Browser Storage for maximum longevity
+        if (navigator.storage && navigator.storage.persist) {
+            navigator.storage.persist().then((granted) => {
+                if (granted) {
+                    document.getElementById('persist-dot').classList.add('saved');
+                    document.getElementById('persist-status-txt').innerText = "Persistent";
+                }
+            });
+        }
+
+        const req = indexedDB.open("PCC_Portal_DB_v3", 1);
+        req.onupgradeneeded = (e) => {
+            db = e.target.result;
+            if (!db.objectStoreNames.contains("assets")) db.createObjectStore("assets", { keyPath: "key" });
+            if (!db.objectStoreNames.contains("certificates")) db.createObjectStore("certificates", { keyPath: "appId" });
+            if (!db.objectStoreNames.contains("stats")) db.createObjectStore("stats", { keyPath: "key" });
+        };
+        req.onsuccess = (e) => {
+            db = e.target.result;
+            loadPermanentAssets();
+            refreshDashboardStats();
+            generateNewAppId();
+        };
+
+        function getProcessStatus(record) {
+            const submittedAt = record.submittedAt || Date.now();
+            const elapsed = Date.now() - submittedAt;
+            const remainingMs = FIVE_DAYS_MS - elapsed;
+            const isReady = remainingMs <= 0;
+            const remainingDays = Math.max(0, Math.ceil(remainingMs / (24 * 60 * 60 * 1000)));
+            return { isReady, remainingDays, submittedAt };
+        }
+
+        function incrementStat(key) {
+            const tx = db.transaction("stats", "readwrite");
+            const store = tx.objectStore("stats");
+            store.get(key).onsuccess = (e) => {
+                const current = e.target.result ? e.target.result.value : 0;
+                store.put({ key, value: current + 1 });
+            };
+        }
+
+        function refreshDashboardStats() {
+            if (!db) return;
+            const tx = db.transaction(["certificates", "stats"], "readonly");
+            const certReq = tx.objectStore("certificates").getAll();
+            const subReq = tx.objectStore("stats").get("totalSubmitted");
+            const delReq = tx.objectStore("stats").get("totalDeleted");
+
+            let certs = [];
+            let lifetimeSubmitted = 0;
+            let lifetimeDeleted = 0;
+
+            certReq.onsuccess = (e) => { certs = e.target.result || []; };
+            subReq.onsuccess = (e) => { lifetimeSubmitted = e.target.result ? e.target.result.value : 0; };
+            delReq.onsuccess = (e) => { lifetimeDeleted = e.target.result ? e.target.result.value : 0; };
+
+            tx.oncomplete = () => {
+                let successful = 0;
+                let pending = 0;
+                certs.forEach(item => {
+                    if (getProcessStatus(item).isReady) successful++;
+                    else pending++;
+                });
+
+                // Ensure total submitted is never less than active + deleted
+                const totalSub = Math.max(lifetimeSubmitted, certs.length + lifetimeDeleted);
+
+                document.getElementById('stat-submitted').innerText = totalSub;
+                document.getElementById('stat-successful').innerText = successful;
+                document.getElementById('stat-pending').innerText = pending;
+                document.getElementById('stat-deleted').innerText = lifetimeDeleted;
+                document.getElementById('saved-count').innerText = certs.length;
+            };
+        }
+
+        function saveAsset(key, dataUrl) {
+            const tx = db.transaction("assets", "readwrite");
+            tx.objectStore("assets").put({ key, data: dataUrl });
+            tx.oncomplete = () => loadPermanentAssets();
+        }
+
+        function loadPermanentAssets() {
+            const tx = db.transaction("assets", "readonly");
+            const store = tx.objectStore("assets");
+
+            store.get("bgImage").onsuccess = (e) => {
+                if (e.target.result) {
+                    document.getElementById('a4-document').style.backgroundImage = `url('${e.target.result.data}')`;
+                    document.getElementById('lbl-bg-saved').innerText = "✓ Saved";
+                    document.getElementById('bg-dot').classList.add('saved');
+                    document.getElementById('bg-status-txt').innerText = "Saved";
+                }
+            };
+            store.get("tickImage").onsuccess = (e) => {
+                if (e.target.result) {
+                    const tickImg = document.getElementById('out_tick');
+                    tickImg.src = e.target.result.data;
+                    tickImg.style.display = 'block';
+                    document.getElementById('lbl-tick-saved').innerText = "✓ Saved";
+                    document.getElementById('tick-dot').classList.add('saved');
+                    document.getElementById('tick-status-txt').innerText = "Saved";
+                }
+            };
+        }
+
+        function switchView(viewId) {
+            document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+            document.getElementById(viewId).classList.add('active');
+            if (viewId === 'downloads-view') renderDownloadsTable();
+            if (viewId === 'admin-view') renderAdminTable();
+            if (viewId === 'welcome-view') refreshDashboardStats();
+        }
+
+        function openApplyNew() {
+            cancelEditMode(false);
+            generateNewAppId();
+            switchView('apply-view');
+        }
+
+        function openAdminModal() {
+            if (isAdminAuthenticated) { switchView('admin-view'); return; }
+            document.getElementById('admin_code_input').value = "";
+            document.getElementById('admin-modal').classList.add('active');
+        }
+        function closeAdminModal() { document.getElementById('admin-modal').classList.remove('active'); }
+
+        function verifyAdminCode() {
+            if (document.getElementById('admin_code_input').value.trim() === ADMIN_CODE) {
+                isAdminAuthenticated = true;
+                closeAdminModal();
+                switchView('admin-view');
+            } else {
+                alert("Invalid admin code.");
+            }
+        }
+        function logoutAdmin() { isAdminAuthenticated = false; switchView('welcome-view'); }
+
+        function generateNewAppId() {
+            if (editingAppId) return;
+            let digits = '';
+            for (let i = 0; i < 11; i++) digits += Math.floor(Math.random() * 10);
+            const newId = 'MUCT' + digits;
+            document.getElementById('in_appId').value = newId;
+            updateBarcodeAndId(newId);
+        }
+
+        function updateBarcodeAndId(idValue) {
+            document.getElementById('out_appId').innerText = idValue;
+            document.getElementById('out_barcodeText').innerText = idValue;
+            JsBarcode("#barcode-svg", idValue, { format: "CODE128", width: 1.4, height: 36, displayValue: false, margin: 0 });
+        }
+
+        document.getElementById('bgUpload').addEventListener('change', (e) => {
+            const file = e.target.files[0]; if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => { saveAsset("bgImage", ev.target.result); alert("Background saved permanently."); };
+            reader.readAsDataURL(file);
+        });
+        document.getElementById('tickUpload').addEventListener('change', (e) => {
+            const file = e.target.files[0]; if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => { saveAsset("tickImage", ev.target.result); alert("Signature tick saved permanently."); };
+            reader.readAsDataURL(file);
+        });
+        document.getElementById('photoUpload').addEventListener('change', (e) => {
+            const file = e.target.files[0]; if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => { currentPhotoData = ev.target.result; document.getElementById('out_photo').src = currentPhotoData; };
+            reader.readAsDataURL(file);
+        });
+
+        function updatePreview() {
+            updateBarcodeAndId(document.getElementById('in_appId').value);
+            document.getElementById('out_officeHeader').innerText = document.getElementById('in_officeHeader').value;
+            document.getElementById('out_refNo').innerText = document.getElementById('in_refNo').value;
+            document.getElementById('out_date').innerText = document.getElementById('in_date').value;
+            document.getElementById('out_reportDate').innerText = document.getElementById('in_reportDate').value;
+            document.getElementById('out_to1').innerText = document.getElementById('in_to1').value;
+            document.getElementById('out_to2').innerText = document.getElementById('in_to2').value;
+            document.getElementById('out_name').innerText = document.getElementById('in_name').value;
+            document.getElementById('out_address').innerText = document.getElementById('in_address').value;
+            document.getElementById('out_ps').innerText = document.getElementById('in_ps').value;
+            document.getElementById('out_from').innerText = document.getElementById('in_from').value;
+            document.getElementById('out_toDate').innerText = document.getElementById('in_toDate').value;
+            document.getElementById('out_remarks').innerText = document.getElementById('in_remarks').value;
+            document.getElementById('out_signedBy').innerText = document.getElementById('in_signedBy').value;
+            document.getElementById('out_sigDate').innerText = document.getElementById('in_sigDate').value;
+        }
+
+        function submitAndSaveRecord() {
+            updatePreview();
+            const appId = document.getElementById('in_appId').value;
+            const txRead = db.transaction("certificates", "readonly");
+            txRead.objectStore("certificates").get(appId).onsuccess = (ev) => {
+                const existing = ev.target.result;
+                const record = {
+                    appId,
+                    officeHeader: document.getElementById('in_officeHeader').value,
+                    refNo: document.getElementById('in_refNo').value,
+                    date: document.getElementById('in_date').value,
+                    reportDate: document.getElementById('in_reportDate').value,
+                    to1: document.getElementById('in_to1').value,
+                    to2: document.getElementById('in_to2').value,
+                    name: document.getElementById('in_name').value,
+                    address: document.getElementById('in_address').value,
+                    ps: document.getElementById('in_ps').value,
+                    from: document.getElementById('in_from').value,
+                    toDate: document.getElementById('in_toDate').value,
+                    remarks: document.getElementById('in_remarks').value,
+                    signedBy: document.getElementById('in_signedBy').value,
+                    sigDate: document.getElementById('in_sigDate').value,
+                    photo: currentPhotoData || (existing ? existing.photo : ""),
+                    submittedAt: existing ? existing.submittedAt : Date.now(),
+                    savedAt: new Date().toLocaleString()
+                };
+
+                const txWrite = db.transaction("certificates", "readwrite");
+                txWrite.objectStore("certificates").put(record);
+                txWrite.oncomplete = () => {
+                    if (!existing) incrementStat("totalSubmitted");
+                    refreshDashboardStats();
+                    if (editingAppId) {
+                        alert(`Updated ${appId}.`);
+                        cancelEditMode(true);
+                    } else {
+                        alert(`Submitted ${appId}. Status: Under Process (auto-unlocks in 5 days).`);
+                        generateNewAppId();
+                        switchView('track-view');
+                        document.getElementById('track_input').value = appId;
+                        searchApplication();
+                    }
+                };
+            };
+        }
+
+        function startAdminEdit(appId) {
+            if (!isAdminAuthenticated) return openAdminModal();
+            db.transaction("certificates", "readonly").objectStore("certificates").get(appId).onsuccess = (ev) => {
+                const item = ev.target.result; if (!item) return;
+                editingAppId = appId;
+                document.getElementById('apply-page-title').innerText = `Admin Edit: ${appId}`;
+                document.getElementById('btn-gen-id').disabled = true;
+                document.getElementById('btn-submit-record').innerText = "💾 Save Edited Certificate";
+                document.getElementById('btn-cancel-edit').style.display = "block";
+                document.getElementById('in_appId').value = item.appId;
+                document.getElementById('in_officeHeader').value = item.officeHeader;
+                document.getElementById('in_refNo').value = item.refNo;
+                document.getElementById('in_date').value = item.date;
+                document.getElementById('in_reportDate').value = item.reportDate;
+                document.getElementById('in_to1').value = item.to1;
+                document.getElementById('in_to2').value = item.to2;
+                document.getElementById('in_name').value = item.name;
+                document.getElementById('in_address').value = item.address;
+                document.getElementById('in_ps').value = item.ps;
+                document.getElementById('in_from').value = item.from;
+                document.getElementById('in_toDate').value = item.toDate;
+                document.getElementById('in_remarks').value = item.remarks || "";
+                document.getElementById('in_signedBy').value = item.signedBy;
+                document.getElementById('in_sigDate').value = item.sigDate;
+                currentPhotoData = item.photo || "";
+                document.getElementById('out_photo').src = currentPhotoData;
+                updatePreview();
+                switchView('apply-view');
+            };
+        }
+
+        function cancelEditMode(goToAdmin = true) {
+            editingAppId = null;
+            document.getElementById('apply-page-title').innerText = "Apply Character Certificate";
+            document.getElementById('btn-gen-id').disabled = false;
+            document.getElementById('btn-submit-record').innerText = "✅ Submit (5-Day Process)";
+            document.getElementById('btn-cancel-edit').style.display = "none";
+            if (goToAdmin && isAdminAuthenticated) switchView('admin-view');
+        }
+
+        function searchApplication() {
+            const query = document.getElementById('track_input').value.trim().toUpperCase();
+            const container = document.getElementById('track_result_container');
+            if (!query) { container.innerHTML = "Please enter an Application ID."; return; }
+            db.transaction("certificates", "readonly").objectStore("certificates").get(query).onsuccess = (ev) => {
+                const item = ev.target.result;
+                if (!item) { container.innerHTML = `<div class="empty-state">No application found with ID <strong>${query}</strong>.</div>`; return; }
+                const st = getProcessStatus(item);
+                const badge = st.isReady ? `<span class="badge badge-ready">Successful (Ready)</span>` : `<span class="badge badge-pending">Under Process (${st.remainingDays} day(s) left)</span>`;
+                const dlBtn = st.isReady ? `<button class="tbl-btn tbl-btn-dl" onclick="downloadSavedPDF('${item.appId}')">⬇️ Download PDF</button>` : `<button class="tbl-btn" disabled>🔒 Available after 5 days</button>`;
+                container.innerHTML = `<div class="track-result"><p><strong>Application ID:</strong> ${item.appId}</p><p><strong>Applicant Name:</strong> ${item.name}</p><p><strong>Submitted On:</strong> ${item.savedAt}</p><p style="margin:8px 0;"><strong>Status:</strong> ${badge}</p><div style="margin-top:12px;">${dlBtn}</div></div>`;
+            };
+        }
+
+        function renderDownloadsTable() {
+            const container = document.getElementById('records-table-container');
+            db.transaction("certificates", "readonly").objectStore("certificates").getAll().onsuccess = (ev) => {
+                const items = ev.target.result.sort((a, b) => (b.submittedAt || 0) - (a.submittedAt || 0));
+                if (!items.length) { container.innerHTML = `<div class="empty-state">No certificates submitted yet.</div>`; return; }
+                let html = `<table><thead><tr><th>Application ID</th><th>Applicant</th><th>Submitted</th><th>Status</th><th>Action</th></tr></thead><tbody>`;
+                items.forEach(item => {
+                    const st = getProcessStatus(item);
+                    const statusHtml = st.isReady ? `<span class="badge badge-ready">Successful</span>` : `<span class="badge badge-pending">Under Process (${st.remainingDays}d left)</span>`;
+                    const actionHtml = st.isReady ? `<button class="tbl-btn tbl-btn-dl" onclick="downloadSavedPDF('${item.appId}')">⬇️ PDF</button>` : `<button class="tbl-btn" disabled>Locked</button>`;
+                    html += `<tr><td><strong>${item.appId}</strong></td><td>${item.name}</td><td>${item.savedAt}</td><td>${statusHtml}</td><td>${actionHtml}</td></tr>`;
+                });
+                container.innerHTML = html + `</tbody></table>`;
+            };
+        }
+
+        function renderAdminTable() {
+            if (!isAdminAuthenticated) return openAdminModal();
+            const container = document.getElementById('admin-table-container');
+            db.transaction("certificates", "readonly").objectStore("certificates").getAll().onsuccess = (ev) => {
+                const items = ev.target.result.sort((a, b) => (b.submittedAt || 0) - (a.submittedAt || 0));
+                if (!items.length) { container.innerHTML = `<div class="empty-state">No records in database.</div>`; return; }
+                let html = `<table><thead><tr><th>Application ID</th><th>Applicant</th><th>Submitted</th><th>Auto Status</th><th>Admin Actions</th></tr></thead><tbody>`;
+                items.forEach(item => {
+                    const st = getProcessStatus(item);
+                    const statusHtml = st.isReady ? `<span class="badge badge-ready">Successful</span>` : `<span class="badge badge-pending">Under Process (${st.remainingDays}d)</span>`;
+                    html += `<tr><td><strong>${item.appId}</strong></td><td>${item.name}</td><td>${item.savedAt}</td><td>${statusHtml}</td><td>
+                        <button class="tbl-btn tbl-btn-dl" onclick="downloadSavedPDF('${item.appId}')">⬇️ Instant PDF</button>
+                        <button class="tbl-btn tbl-btn-edit" onclick="startAdminEdit('${item.appId}')">✏️ Edit</button>
+                        <button class="tbl-btn tbl-btn-del" onclick="deleteRecord('${item.appId}')">🗑️ Delete</button>
+                    </td></tr>`;
+                });
+                container.innerHTML = html + `</tbody></table>`;
+            };
+        }
+
+        function downloadSavedPDF(appId) {
+            db.transaction("certificates", "readonly").objectStore("certificates").get(appId).onsuccess = (ev) => {
+                const item = ev.target.result; if (!item) return;
+                document.getElementById('out_officeHeader').innerText = item.officeHeader;
+                document.getElementById('out_refNo').innerText = item.refNo;
+                document.getElementById('out_date').innerText = item.date;
+                document.getElementById('out_reportDate').innerText = item.reportDate;
+                document.getElementById('out_to1').innerText = item.to1;
+                document.getElementById('out_to2').innerText = item.to2;
+                document.getElementById('out_name').innerText = item.name;
+                document.getElementById('out_address').innerText = item.address;
+                document.getElementById('out_ps').innerText = item.ps;
+                document.getElementById('out_from').innerText = item.from;
+                document.getElementById('out_toDate').innerText = item.toDate;
+                document.getElementById('out_remarks').innerText = item.remarks || "";
+                document.getElementById('out_signedBy').innerText = item.signedBy;
+                document.getElementById('out_sigDate').innerText = item.sigDate;
+                document.getElementById('out_photo').src = item.photo || "";
+                updateBarcodeAndId(item.appId);
+
+                const element = document.getElementById('a4-document');
+                const applyView = document.getElementById('apply-view');
+                const prevActive = applyView.classList.contains('active');
+                if (!prevActive) applyView.style.display = 'block';
+
+                html2pdf().set({
+                    margin: 0, filename: `${item.appId}.pdf`,
+                    image: { type: 'jpeg', quality: 1.0 },
+                    html2canvas: { scale: 2, useCORS: true },
+                    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+                }).from(element).save().then(() => { if (!prevActive) applyView.style.display = ''; });
+            };
+        }
+
+        function deleteRecord(appId) {
+            if (!isAdminAuthenticated) return openAdminModal();
+            if (!confirm(`Delete ${appId}? It will be counted under Rejected / Deleted.`)) return;
+            const tx = db.transaction("certificates", "readwrite");
+            tx.objectStore("certificates").delete(appId);
+            tx.oncomplete = () => {
+                incrementStat("totalDeleted");
+                renderAdminTable();
+                refreshDashboardStats();
+            };
+        }
+
+        // Export & Import Full Backup (JSON) for Lifetime Preservation
+        function exportFullBackup() {
+            const tx = db.transaction(["assets", "certificates", "stats"], "readonly");
+            const backup = { exportedAt: new Date().toISOString(), assets: [], certificates: [], stats: [] };
+            tx.objectStore("assets").getAll().onsuccess = (e) => { backup.assets = e.target.result; };
+            tx.objectStore("certificates").getAll().onsuccess = (e) => { backup.certificates = e.target.result; };
+            tx.objectStore("stats").getAll().onsuccess = (e) => { backup.stats = e.target.result; };
+            tx.oncomplete = () => {
+                const blob = new Blob([JSON.stringify(backup)], { type: "application/json" });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = `pcc-portal-backup-${Date.now()}.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+            };
+        }
+
+        function importFullBackup(event) {
+            const file = event.target.files[0]; if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    const tx = db.transaction(["assets", "certificates", "stats"], "readwrite");
+                    (data.assets || []).forEach(a => tx.objectStore("assets").put(a));
+                    (data.certificates || []).forEach(c => tx.objectStore("certificates").put(c));
+                    (data.stats || []).forEach(s => tx.objectStore("stats").put(s));
+                    tx.oncomplete = () => {
+                        loadPermanentAssets();
+                        refreshDashboardStats();
+                        renderAdminTable();
+                        alert("Backup restored successfully!");
+                    };
+                } catch (err) {
+                    alert("Invalid backup file.");
+                }
+            };
+            reader.readAsText(file);
+        }
+    </script>
+</body>
+</html>
