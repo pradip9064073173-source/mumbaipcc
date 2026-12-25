@@ -47,19 +47,12 @@
 
         /* 4 Multi-Color Lifetime Stat Boxes */
         .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-            gap: 14px;
-            margin-bottom: 26px;
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+            gap: 14px; margin-bottom: 26px;
         }
         .stat-box {
-            padding: 20px 16px;
-            border-radius: 14px;
-            color: #ffffff;
-            text-align: left;
-            box-shadow: 0 8px 18px rgba(0,0,0,0.12);
-            position: relative;
-            overflow: hidden;
+            padding: 20px 16px; border-radius: 14px; color: #ffffff; text-align: left;
+            box-shadow: 0 8px 18px rgba(0,0,0,0.12); position: relative; overflow: hidden;
         }
         .stat-box .stat-label { font-size: 12.5px; font-weight: 700; opacity: 0.95; text-transform: uppercase; letter-spacing: 0.4px; }
         .stat-box .stat-number { font-size: 36px; font-weight: 800; margin: 6px 0 2px; line-height: 1; }
@@ -69,11 +62,7 @@
         .stat-yellow { background: linear-gradient(135deg, #f59e0b, #d97706); }
         .stat-red { background: linear-gradient(135deg, #dc2626, #b91c1c); }
 
-        .welcome-actions {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 12px;
-        }
+        .welcome-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
         .hero-btn {
             padding: 14px 18px; border: none; border-radius: 10px; font-size: 15px;
             font-weight: 700; cursor: pointer; transition: transform 0.15s, box-shadow 0.2s;
@@ -86,9 +75,9 @@
 
         .saved-status-bar {
             margin-top: 22px; padding-top: 14px; border-top: 1px solid #e5e7eb;
-            font-size: 12.5px; color: #6b7280; display: flex; justify-content: center; gap: 18px; flex-wrap: wrap;
+            font-size: 12px; color: #6b7280; display: flex; justify-content: center; gap: 14px; flex-wrap: wrap;
         }
-        .status-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; background: #ef4444; }
+        .status-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; background: #ef4444; }
         .status-dot.saved { background: #10b981; }
 
         /* Apply View */
@@ -100,7 +89,7 @@
         .form-container h2 { margin-bottom: 14px; color: #1a237e; font-size: 18px; border-bottom: 2px solid #e5e7eb; padding-bottom: 8px; }
         .form-group { margin-bottom: 11px; }
         .form-group label { display: block; font-size: 12.5px; font-weight: 700; margin-bottom: 4px; color: #374151; }
-        .saved-tag { font-size: 11px; color: #059669; font-weight: 600; margin-left: 6px; }
+        .saved-tag { font-size: 11px; color: #059669; font-weight: 600; margin-left: 5px; }
         .form-group input, .form-group textarea { width: 100%; padding: 8px 10px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 13px; }
         .form-row { display: flex; gap: 10px; }
         .form-row .form-group { flex: 1; }
@@ -152,34 +141,156 @@
         .modal-actions { display: flex; gap: 10px; }
         .modal-actions button { flex: 1; padding: 10px; border: none; border-radius: 7px; font-weight: 700; cursor: pointer; }
 
-        /* A4 Canvas */
+        /* ===== CRISP VECTOR A4 CANVAS WITH DOUBLE BORDER ===== */
         .preview-wrapper { overflow-x: auto; box-shadow: 0 4px 15px rgba(0,0,0,0.2); background: white; height: fit-content; }
         #a4-document {
-            position: relative; width: 794px; height: 1123px; background-color: #ffffff;
-            background-size: 100% 100%; background-repeat: no-repeat; overflow: hidden;
-            color: #000000; font-family: Arial, Helvetica, sans-serif;
+            position: relative;
+            width: 794px;
+            height: 1123px;
+            background-color: #ffffff;
+            overflow: hidden;
+            color: #000000;
+            font-family: Arial, Helvetica, sans-serif;
         }
+
+        /* Automatic Double Outer Border */
+        .auto-page-border {
+            position: absolute;
+            top: 38px;
+            left: 36px;
+            right: 36px;
+            bottom: 72px;
+            border: 4px double #000000;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        /* Top Straight Line Removed (Only One Line Below Header) */
+        .header-line-top {
+            display: none;
+        }
+
+        /* Single Straight Line Below Office Header (Gap from Border) */
+        .header-line-bottom {
+            position: absolute;
+            top: 200px;
+            left: 52px;
+            right: 52px;
+            border-top: 1.5px solid #000000;
+            z-index: 6;
+        }
+
+        /* Center Watermark (Low Opacity Behind Text) */
+        .watermark-layer {
+            position: absolute;
+            top: 380px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 480px;
+            height: 360px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+            z-index: 1;
+        }
+        .watermark-layer img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            opacity: 0.14;
+            display: none;
+        }
+
         .doc-el { position: absolute; z-index: 10; }
-        .barcode-box { top: 72px; right: 80px; text-align: center; background: rgba(255,255,255,0.85); padding: 2px; }
-        #barcode-svg { height: 36px; display: block; margin: 0 auto; }
-        .barcode-text { font-size: 12.5px; font-weight: bold; letter-spacing: 0.4px; margin-top: 2px; }
-        .office-header { top: 178px; left: 48px; right: 48px; text-align: center; font-size: 15px; font-weight: bold; color: #000000; }
-        .photo-box { top: 215px; right: 65px; width: 115px; height: 140px; border: 1px solid #999; overflow: hidden; background: #e9ecef; }
+
+        /* Top-Left Two Uploaded Logos */
+        .top-logos-box {
+            top: 56px;
+            left: 60px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .logo-slot {
+            height: 88px;
+            max-width: 120px;
+            object-fit: contain;
+            display: none;
+        }
+
+        /* Barcode Top Right */
+        .barcode-box {
+            top: 66px;
+            right: 80px;
+            text-align: center;
+            background: #ffffff;
+            padding: 2px;
+        }
+        #barcode-svg { height: 38px; display: block; margin: 0 auto; }
+        .barcode-text { font-size: 13px; font-weight: bold; letter-spacing: 0.4px; margin-top: 3px; }
+
+        /* Office Header Above Single Line */
+        .office-header {
+            top: 171px;
+            left: 44px;
+            right: 44px;
+            text-align: center;
+            font-size: 15px;
+            font-weight: bold;
+            color: #000000;
+        }
+
+        /* Applicant Photo */
+        .photo-box {
+            top: 220px;
+            right: 65px;
+            width: 115px;
+            height: 140px;
+            border: 1px solid #999;
+            overflow: hidden;
+            background: #f3f4f6;
+        }
         .photo-box img { width: 100%; height: 100%; object-fit: cover; }
-        .top-meta { top: 218px; left: 62px; font-size: 13.5px; line-height: 1.6; }
+
+        .top-meta { top: 220px; left: 62px; font-size: 13.5px; line-height: 1.6; }
         .top-meta .bold { font-weight: bold; }
+
+        .pcc-title {
+            top: 392px;
+            left: 44px;
+            right: 44px;
+            text-align: center;
+            font-size: 15px;
+            font-weight: bold;
+            letter-spacing: 0.3px;
+        }
+
         .to-section { top: 445px; left: 62px; font-size: 13.5px; line-height: 1.45; }
         .to-section .bold { font-weight: bold; }
+
         .subject-section { top: 528px; left: 62px; right: 62px; font-size: 13.5px; line-height: 1.45; text-align: justify; }
         .subject-section .bold { font-weight: bold; }
+
         .body-section { top: 590px; left: 62px; right: 62px; font-size: 13.5px; line-height: 1.5; text-align: justify; }
         .remarks-section { top: 685px; left: 62px; font-size: 13.5px; }
+
         .signature-block { top: 825px; right: 65px; width: 220px; font-size: 11.5px; line-height: 1.3; }
         .sig-text-content { position: relative; z-index: 2; }
         .green-tick-img { position: absolute; top: 5px; left: 10px; width: 55px; height: 55px; object-fit: contain; z-index: 1; display: none; }
         .sig-date-text { font-size: 11px; }
+
         .authority-block { top: 960px; right: 65px; text-align: center; font-size: 13.5px; font-weight: bold; line-height: 1.4; }
-        .bottom-footer-line { bottom: 52px; left: 38px; right: 38px; font-size: 11px; color: #111111; line-height: 1.35; }
+
+        /* Legal Footer Directly Below Border */
+        .bottom-footer-line {
+            bottom: 34px;
+            left: 38px;
+            right: 38px;
+            font-size: 11px;
+            color: #111111;
+            line-height: 1.35;
+        }
     </style>
 </head>
 <body>
@@ -189,9 +300,8 @@
         <div class="welcome-card">
             <div class="welcome-badge">Online Certificate Portal</div>
             <h1>Welcome to PCC Portal</h1>
-            <p>Lifetime statistics and persistent IndexedDB storage. Applications stay <strong>Under Process</strong> for 5 days before auto-unlocking for download.</p>
+            <p>Crisp vector A4 certificate generator with double borders, saved logos, watermark, and 5-day auto-process tracking.</p>
 
-            <!-- 4 Multi-Color Lifetime Counter Boxes -->
             <div class="stats-grid">
                 <div class="stat-box stat-blue">
                     <div class="stat-label">Total Submitted</div>
@@ -223,8 +333,10 @@
             </div>
 
             <div class="saved-status-bar">
-                <span><span id="bg-dot" class="status-dot"></span>Background: <strong id="bg-status-txt">Not Saved</strong></span>
-                <span><span id="tick-dot" class="status-dot"></span>Signature Tick: <strong id="tick-status-txt">Not Saved</strong></span>
+                <span><span id="logo1-dot" class="status-dot"></span>Logo 1: <strong id="logo1-status-txt">No</strong></span>
+                <span><span id="logo2-dot" class="status-dot"></span>Logo 2: <strong id="logo2-status-txt">No</strong></span>
+                <span><span id="wm-dot" class="status-dot"></span>Watermark: <strong id="wm-status-txt">No</strong></span>
+                <span><span id="tick-dot" class="status-dot"></span>Tick: <strong id="tick-status-txt">No</strong></span>
                 <span><span id="persist-dot" class="status-dot"></span>Storage: <strong id="persist-status-txt">Standard</strong></span>
             </div>
         </div>
@@ -243,26 +355,37 @@
 
         <div class="apply-layout">
             <div class="form-container">
-                <h2>📄 Certificate Details</h2>
+                <h2>📄 Logos, Watermark & Details</h2>
 
                 <div class="form-row">
                     <div class="form-group">
-                        <label>A4 Background <span id="lbl-bg-saved" class="saved-tag"></span></label>
-                        <input type="file" id="bgUpload" accept="image/*">
+                        <label>Left Logo 1 (Emblem) <span id="lbl-logo1-saved" class="saved-tag"></span></label>
+                        <input type="file" id="logo1Upload" accept="image/*">
                     </div>
                     <div class="form-group">
-                        <label>Applicant Photo:</label>
-                        <input type="file" id="photoUpload" accept="image/*">
+                        <label>Left Logo 2 (Motto) <span id="lbl-logo2-saved" class="saved-tag"></span></label>
+                        <input type="file" id="logo2Upload" accept="image/*">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Center Watermark <span id="lbl-wm-saved" class="saved-tag"></span></label>
+                        <input type="file" id="wmUpload" accept="image/*">
+                    </div>
+                    <div class="form-group">
+                        <label>Signature Tick <span id="lbl-tick-saved" class="saved-tag"></span></label>
+                        <input type="file" id="tickUpload" accept="image/*">
                     </div>
                 </div>
 
                 <div class="form-group">
-                    <label>Signature Tick <span id="lbl-tick-saved" class="saved-tag"></span></label>
-                    <input type="file" id="tickUpload" accept="image/*">
+                    <label>Applicant Photo:</label>
+                    <input type="file" id="photoUpload" accept="image/*">
                 </div>
 
                 <div class="form-group">
-                    <label>Office Header (Bold - Below Top Line):</label>
+                    <label>Office Header (Bold - Above Line):</label>
                     <input type="text" id="in_officeHeader" value="Office of the Dy.Commissioner of Police Special Branch, Mumbai City">
                 </div>
 
@@ -352,35 +475,58 @@
 
             <div class="preview-wrapper">
                 <div id="a4-document">
+                    <div class="auto-page-border"></div>
+                    <div class="header-line-top"></div>
+                    <div class="header-line-bottom"></div>
+
+                    <div class="watermark-layer">
+                        <img id="out_watermark" src="" alt="Watermark">
+                    </div>
+
+                    <div class="doc-el top-logos-box">
+                        <img id="out_logo1" class="logo-slot" src="" alt="Logo 1">
+                        <img id="out_logo2" class="logo-slot" src="" alt="Logo 2">
+                    </div>
+
                     <div class="doc-el barcode-box">
                         <svg id="barcode-svg"></svg>
                         <div class="barcode-text" id="out_barcodeText">MUCT11241012434</div>
                     </div>
+
                     <div class="doc-el office-header" id="out_officeHeader">Office of the Dy.Commissioner of Police Special Branch, Mumbai City</div>
+
                     <div class="doc-el photo-box"><img id="out_photo" src="" alt="Photo"></div>
+
                     <div class="doc-el top-meta">
                         <div><span class="bold">No. <span id="out_refNo">SB/VERFN/PVTJOB/001396820/2024</span></span></div>
                         <div><span class="bold">Application ID. :</span> <span id="out_appId">MUCT11241012434</span></div>
                         <div><span class="bold">Date :</span> <span id="out_date">14/12/2024</span></div>
                     </div>
+
+                    <div class="doc-el pcc-title">POLICE CLEARANCE CERTIFICATE</div>
+
                     <div class="doc-el to-section">
                         <div>To,</div>
                         <div class="bold" id="out_to1">ADHAR DATA ENTRY OPERATOR</div>
                         <div class="bold" id="out_to2">CHANAKYA E SERVICES</div>
                     </div>
+
                     <div class="doc-el subject-section">
                         &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
                         <span class="bold">Subject :</span> Verification of Character and Antecedents of 
                         <span class="bold" id="out_name">RUDAL KUMAR</span> &nbsp;residing at 
                         <span class="bold" id="out_address">House no 3 room no 15b rebello chawl, Gaondevi road, Poisar, Kandivali east, Poisar, Borivali, Mumbai Suburban, MAHARASHTRA</span>
                     </div>
+
                     <div class="doc-el body-section">
                         &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
                         With reference to above, enquiries conducted through Sr.Inspector of <span id="out_ps">samta nagar p. station</span> reveals that above applicant is residing at the address mentioned in the Attestation Form from <span id="out_from">11/2023</span> to <span id="out_toDate">12/2024</span>. There is nothing adverse against the above applicant on police record during his/her stay at the given address as per police station report dated <span id="out_reportDate">14/12/2024</span>
                     </div>
+
                     <div class="doc-el remarks-section">
                         <span style="font-weight:bold;">Remarks :</span> <span id="out_remarks"></span>
                     </div>
+
                     <div class="doc-el signature-block">
                         <img id="out_tick" class="green-tick-img" src="" alt="Tick">
                         <div class="sig-text-content">
@@ -390,11 +536,13 @@
                             <div class="sig-date-text">Date:<span id="out_sigDate">14-12-2024 13:37:04</span></div>
                         </div>
                     </div>
+
                     <div class="doc-el authority-block">
                         <div>For Dy. Commisioner of Police</div>
                         <div>Special Branch,</div>
                         <div>Mumbai City</div>
                     </div>
+
                     <div class="doc-el bottom-footer-line">
                         This is a digitally signed document, hence is legally valid as per the Information Technology (IT) Act, 2000.To verify visit<br>
                         https://aaplesarkar.mahaonline.gov.in
@@ -494,7 +642,6 @@
         let editingAppId = null;
         let currentPhotoData = "";
 
-        // Request Persistent Browser Storage for maximum longevity
         if (navigator.storage && navigator.storage.persist) {
             navigator.storage.persist().then((granted) => {
                 if (granted) {
@@ -504,7 +651,7 @@
             });
         }
 
-        const req = indexedDB.open("PCC_Portal_DB_v3", 1);
+        const req = indexedDB.open("PCC_Portal_DB_v5", 1);
         req.onupgradeneeded = (e) => {
             db = e.target.result;
             if (!db.objectStoreNames.contains("assets")) db.createObjectStore("assets", { keyPath: "key" });
@@ -520,49 +667,33 @@
 
         function getProcessStatus(record) {
             const submittedAt = record.submittedAt || Date.now();
-            const elapsed = Date.now() - submittedAt;
-            const remainingMs = FIVE_DAYS_MS - elapsed;
-            const isReady = remainingMs <= 0;
-            const remainingDays = Math.max(0, Math.ceil(remainingMs / (24 * 60 * 60 * 1000)));
-            return { isReady, remainingDays, submittedAt };
+            const remainingMs = FIVE_DAYS_MS - (Date.now() - submittedAt);
+            return {
+                isReady: remainingMs <= 0,
+                remainingDays: Math.max(0, Math.ceil(remainingMs / (24 * 60 * 60 * 1000)))
+            };
         }
 
         function incrementStat(key) {
             const tx = db.transaction("stats", "readwrite");
             const store = tx.objectStore("stats");
             store.get(key).onsuccess = (e) => {
-                const current = e.target.result ? e.target.result.value : 0;
-                store.put({ key, value: current + 1 });
+                store.put({ key, value: (e.target.result ? e.target.result.value : 0) + 1 });
             };
         }
 
         function refreshDashboardStats() {
             if (!db) return;
             const tx = db.transaction(["certificates", "stats"], "readonly");
-            const certReq = tx.objectStore("certificates").getAll();
-            const subReq = tx.objectStore("stats").get("totalSubmitted");
-            const delReq = tx.objectStore("stats").get("totalDeleted");
-
-            let certs = [];
-            let lifetimeSubmitted = 0;
-            let lifetimeDeleted = 0;
-
-            certReq.onsuccess = (e) => { certs = e.target.result || []; };
-            subReq.onsuccess = (e) => { lifetimeSubmitted = e.target.result ? e.target.result.value : 0; };
-            delReq.onsuccess = (e) => { lifetimeDeleted = e.target.result ? e.target.result.value : 0; };
+            let certs = [], lifetimeSubmitted = 0, lifetimeDeleted = 0;
+            tx.objectStore("certificates").getAll().onsuccess = (e) => { certs = e.target.result || []; };
+            tx.objectStore("stats").get("totalSubmitted").onsuccess = (e) => { lifetimeSubmitted = e.target.result ? e.target.result.value : 0; };
+            tx.objectStore("stats").get("totalDeleted").onsuccess = (e) => { lifetimeDeleted = e.target.result ? e.target.result.value : 0; };
 
             tx.oncomplete = () => {
-                let successful = 0;
-                let pending = 0;
-                certs.forEach(item => {
-                    if (getProcessStatus(item).isReady) successful++;
-                    else pending++;
-                });
-
-                // Ensure total submitted is never less than active + deleted
-                const totalSub = Math.max(lifetimeSubmitted, certs.length + lifetimeDeleted);
-
-                document.getElementById('stat-submitted').innerText = totalSub;
+                let successful = 0, pending = 0;
+                certs.forEach(item => { getProcessStatus(item).isReady ? successful++ : pending++; });
+                document.getElementById('stat-submitted').innerText = Math.max(lifetimeSubmitted, certs.length + lifetimeDeleted);
                 document.getElementById('stat-successful').innerText = successful;
                 document.getElementById('stat-pending').innerText = pending;
                 document.getElementById('stat-deleted').innerText = lifetimeDeleted;
@@ -580,25 +711,48 @@
             const tx = db.transaction("assets", "readonly");
             const store = tx.objectStore("assets");
 
-            store.get("bgImage").onsuccess = (e) => {
-                if (e.target.result) {
-                    document.getElementById('a4-document').style.backgroundImage = `url('${e.target.result.data}')`;
-                    document.getElementById('lbl-bg-saved').innerText = "✓ Saved";
-                    document.getElementById('bg-dot').classList.add('saved');
-                    document.getElementById('bg-status-txt').innerText = "Saved";
-                }
+            const bindImg = (key, imgId, lblId, dotId, txtId) => {
+                store.get(key).onsuccess = (e) => {
+                    if (e.target.result) {
+                        const img = document.getElementById(imgId);
+                        img.src = e.target.result.data;
+                        img.style.display = 'block';
+                        document.getElementById(lblId).innerText = "✓ Saved";
+                        document.getElementById(dotId).classList.add('saved');
+                        document.getElementById(txtId).innerText = "Saved";
+                    }
+                };
             };
-            store.get("tickImage").onsuccess = (e) => {
-                if (e.target.result) {
-                    const tickImg = document.getElementById('out_tick');
-                    tickImg.src = e.target.result.data;
-                    tickImg.style.display = 'block';
-                    document.getElementById('lbl-tick-saved').innerText = "✓ Saved";
-                    document.getElementById('tick-dot').classList.add('saved');
-                    document.getElementById('tick-status-txt').innerText = "Saved";
-                }
-            };
+
+            bindImg("logo1Image", "out_logo1", "lbl-logo1-saved", "logo1-dot", "logo1-status-txt");
+            bindImg("logo2Image", "out_logo2", "lbl-logo2-saved", "logo2-dot", "logo2-status-txt");
+            bindImg("wmImage", "out_watermark", "lbl-wm-saved", "wm-dot", "wm-status-txt");
+            bindImg("tickImage", "out_tick", "lbl-tick-saved", "tick-dot", "tick-status-txt");
         }
+
+        function attachAssetUpload(inputId, key, label) {
+            document.getElementById(inputId).addEventListener('change', (e) => {
+                const file = e.target.files[0]; if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    saveAsset(key, ev.target.result);
+                    alert(`${label} saved permanently!`);
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        attachAssetUpload('logo1Upload', 'logo1Image', 'Left Logo 1');
+        attachAssetUpload('logo2Upload', 'logo2Image', 'Left Logo 2');
+        attachAssetUpload('wmUpload', 'wmImage', 'Center Watermark');
+        attachAssetUpload('tickUpload', 'tickImage', 'Signature Tick');
+
+        document.getElementById('photoUpload').addEventListener('change', (e) => {
+            const file = e.target.files[0]; if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => { currentPhotoData = ev.target.result; document.getElementById('out_photo').src = currentPhotoData; };
+            reader.readAsDataURL(file);
+        });
 
         function switchView(viewId) {
             document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
@@ -623,12 +777,8 @@
 
         function verifyAdminCode() {
             if (document.getElementById('admin_code_input').value.trim() === ADMIN_CODE) {
-                isAdminAuthenticated = true;
-                closeAdminModal();
-                switchView('admin-view');
-            } else {
-                alert("Invalid admin code.");
-            }
+                isAdminAuthenticated = true; closeAdminModal(); switchView('admin-view');
+            } else { alert("Invalid admin code."); }
         }
         function logoutAdmin() { isAdminAuthenticated = false; switchView('welcome-view'); }
 
@@ -644,27 +794,8 @@
         function updateBarcodeAndId(idValue) {
             document.getElementById('out_appId').innerText = idValue;
             document.getElementById('out_barcodeText').innerText = idValue;
-            JsBarcode("#barcode-svg", idValue, { format: "CODE128", width: 1.4, height: 36, displayValue: false, margin: 0 });
+            JsBarcode("#barcode-svg", idValue, { format: "CODE128", width: 1.4, height: 38, displayValue: false, margin: 0 });
         }
-
-        document.getElementById('bgUpload').addEventListener('change', (e) => {
-            const file = e.target.files[0]; if (!file) return;
-            const reader = new FileReader();
-            reader.onload = (ev) => { saveAsset("bgImage", ev.target.result); alert("Background saved permanently."); };
-            reader.readAsDataURL(file);
-        });
-        document.getElementById('tickUpload').addEventListener('change', (e) => {
-            const file = e.target.files[0]; if (!file) return;
-            const reader = new FileReader();
-            reader.onload = (ev) => { saveAsset("tickImage", ev.target.result); alert("Signature tick saved permanently."); };
-            reader.readAsDataURL(file);
-        });
-        document.getElementById('photoUpload').addEventListener('change', (e) => {
-            const file = e.target.files[0]; if (!file) return;
-            const reader = new FileReader();
-            reader.onload = (ev) => { currentPhotoData = ev.target.result; document.getElementById('out_photo').src = currentPhotoData; };
-            reader.readAsDataURL(file);
-        });
 
         function updatePreview() {
             updateBarcodeAndId(document.getElementById('in_appId').value);
@@ -687,8 +818,7 @@
         function submitAndSaveRecord() {
             updatePreview();
             const appId = document.getElementById('in_appId').value;
-            const txRead = db.transaction("certificates", "readonly");
-            txRead.objectStore("certificates").get(appId).onsuccess = (ev) => {
+            db.transaction("certificates", "readonly").objectStore("certificates").get(appId).onsuccess = (ev) => {
                 const existing = ev.target.result;
                 const record = {
                     appId,
@@ -848,7 +978,7 @@
                 html2pdf().set({
                     margin: 0, filename: `${item.appId}.pdf`,
                     image: { type: 'jpeg', quality: 1.0 },
-                    html2canvas: { scale: 2, useCORS: true },
+                    html2canvas: { scale: 3, useCORS: true, backgroundColor: '#ffffff' },
                     jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
                 }).from(element).save().then(() => { if (!prevActive) applyView.style.display = ''; });
             };
@@ -866,7 +996,6 @@
             };
         }
 
-        // Export & Import Full Backup (JSON) for Lifetime Preservation
         function exportFullBackup() {
             const tx = db.transaction(["assets", "certificates", "stats"], "readonly");
             const backup = { exportedAt: new Date().toISOString(), assets: [], certificates: [], stats: [] };
